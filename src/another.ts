@@ -1,12 +1,20 @@
-import { Elysia } from 'elysia';
+import { Elysia, t } from 'elysia';
 
 export const another = new Elysia({ prefix: '/test' })
-	.onError(({ error, code }) => {
-		console.error( 'before' );
+	.macro({
+		some: {
+			resolve: () => {
+				return {
+					__token: '123'
+				}
+			},
+			beforeHandle: ({
+				__token
+			}) => {
+				console.log( '__token', __token );
+			}
+		}
 	})
-	.get( '', ({ status }) => {
-		throw status( 401, 'Unauthorized' )
+	.get( '/some', () => 'Hello', {
+		some: true
 	})
-	// .onError(({ error, code }) => {
-	// 	console.error( 'after' );
-	// });
